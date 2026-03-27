@@ -1,0 +1,567 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--pk:#fdf2f8;--pkb:#fbcfe8;--pkt:#9d174d;
+--bl:#eff6ff;--blb:#bfdbfe;--blt:#1e40af;
+--gr:#f0fdf4;--grb:#bbf7d0;--grt:#14532d;
+--pu:#f5f3ff;--pub:#ddd6fe;--put:#4c1d95;
+--am:#fffbeb;--amb:#fde68a;--amt:#78350f;
+--gy:#f9fafb;--gyb:#e5e7eb;--gyt:#374151;
+--te:#e1f5ee;--teb:#9fe1cb;--tet:#085041;
+}
+.hub{padding:.75rem 0}
+.tabs{display:flex;gap:2px;margin-bottom:1.25rem;border-bottom:.5px solid var(--color-border-tertiary);padding-bottom:0;overflow-x:auto}
+.tab{padding:7px 13px;font-size:12px;cursor:pointer;border-radius:6px 6px 0 0;color:var(--color-text-secondary);background:transparent;border:none;white-space:nowrap;margin-bottom:-.5px;flex-shrink:0}
+.tab.active{color:var(--color-text-primary);background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-bottom:.5px solid var(--color-background-primary);font-weight:500}
+.panel{display:none}.panel.active{display:block}
+.pill{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500;display:inline-block;white-space:nowrap}
+.pill.fb{background:var(--pk);color:var(--pkt);border:.5px solid var(--pkb)}
+.pill.tkl{background:var(--bl);color:var(--blt);border:.5px solid var(--blb)}
+.pill.reel{background:var(--gr);color:var(--grt);border:.5px solid var(--grb)}
+.pill.car{background:var(--pu);color:var(--put);border:.5px solid var(--pub)}
+.pill.yt{background:var(--am);color:var(--amt);border:.5px solid var(--amb)}
+.pill.stories{background:var(--gy);color:var(--gyt);border:.5px solid var(--gyb)}
+.scard{padding:10px 12px;border-radius:var(--border-radius-md);background:var(--color-background-secondary)}
+.scard .num{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.scard .lbl{font-size:11px;color:var(--color-text-secondary);margin-top:1px}
+.btn{font-size:12px;padding:5px 12px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer}
+.btn:hover{background:var(--color-background-secondary)}
+.btn.primary{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+.btn.primary:hover{opacity:.85}
+input,select,textarea{font-size:13px;padding:6px 10px;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-tertiary);background:var(--color-background-primary);color:var(--color-text-primary);width:100%}
+textarea{resize:vertical;min-height:60px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.col{flex:1;min-width:120px}
+.section-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+
+/* KANBAN */
+.kanban{display:grid;grid-template-columns:repeat(7,minmax(120px,1fr));gap:8px;overflow-x:auto}
+.kol{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px;min-width:120px}
+.kol-head{font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.kol-count{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:20px;padding:1px 7px;font-size:10px;color:var(--color-text-secondary)}
+.kcard{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px;margin-bottom:6px;cursor:pointer;font-size:12px}
+.kcard:hover{border-color:var(--color-border-secondary)}
+.kcard-title{color:var(--color-text-primary);font-weight:500;margin-bottom:4px;line-height:1.3}
+.kcard-meta{color:var(--color-text-tertiary);font-size:10px;margin-top:4px}
+.kcard-assignee{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.avatar{width:18px;height:18px;border-radius:50%;font-size:9px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.av-ph{background:#e1f5ee;color:#085041}
+.av-st{background:#fdf2f8;color:#9d174d}
+.av-me{background:#eff6ff;color:#1e40af}
+.av-mg{background:#f5f3ff;color:#4c1d95}
+.move-btn{font-size:9px;padding:2px 5px;border-radius:3px;border:.5px solid var(--color-border-tertiary);background:transparent;color:var(--color-text-tertiary);cursor:pointer;margin-top:4px}
+.move-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+
+/* IDEAS */
+.idea-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.idea-card{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px;cursor:pointer}
+.idea-card:hover{border-color:var(--color-border-secondary)}
+.idea-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.idea-ref{font-size:11px;color:var(--color-text-secondary);margin-bottom:8px;line-height:1.4}
+.idea-tags{display:flex;gap:4px;flex-wrap:wrap}
+.priority-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px;flex-shrink:0}
+.p-high{background:#dc2626}.p-med{background:#d97706}.p-low{background:#6b7280}
+
+/* SHOOT PLANNER */
+.shoot-card{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px;margin-bottom:10px}
+.shoot-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.shoot-date{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.shoot-store{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.shoot-store.main{background:var(--pk);color:var(--pkt);border:.5px solid var(--pkb)}
+.shoot-store.tkl{background:var(--bl);color:var(--blt);border:.5px solid var(--blb)}
+.checklist-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:.5px solid var(--color-border-tertiary);font-size:12px;color:var(--color-text-secondary)}
+.checklist-item:last-child{border-bottom:none}
+.check-box{width:14px;height:14px;border-radius:3px;border:.5px solid var(--color-border-secondary);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px}
+.check-box.checked{background:var(--color-text-primary);border-color:var(--color-text-primary);color:var(--color-background-primary)}
+.team-badges{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+
+/* GOALS */
+.goal-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:.5px solid var(--color-border-tertiary)}
+.goal-row:last-child{border-bottom:none}
+.goal-name{font-size:13px;color:var(--color-text-primary);min-width:130px}
+.goal-bar-wrap{flex:1;background:var(--color-background-secondary);border-radius:20px;height:6px;overflow:hidden}
+.goal-bar{height:6px;border-radius:20px}
+.goal-nums{font-size:12px;color:var(--color-text-secondary);white-space:nowrap;min-width:70px;text-align:right}
+.goal-target{display:flex;align-items:center;gap:6px;min-width:80px}
+.goal-target input{width:50px;padding:3px 6px;font-size:12px}
+
+/* MODAL OVERLAY */
+.modal-wrap{display:none;min-height:300px;background:rgba(0,0,0,.35);border-radius:var(--border-radius-lg);align-items:center;justify-content:center;padding:1rem}
+.modal-wrap.open{display:flex}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:.5px solid var(--color-border-tertiary);padding:1.25rem;width:100%;max-width:380px}
+.modal-title{font-size:14px;font-weight:500;margin-bottom:1rem;color:var(--color-text-primary)}
+.form-group{margin-bottom:10px}
+.form-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px;display:block}
+</style>
+
+<div class="hub">
+<div class="tabs">
+  <button class="tab active" onclick="sw('overview')">Overview</button>
+  <button class="tab" onclick="sw('pipeline')">Pipeline</button>
+  <button class="tab" onclick="sw('ideas')">Idea bank</button>
+  <button class="tab" onclick="sw('shoots')">Shoot planner</button>
+  <button class="tab" onclick="sw('tracker')">Content tracker</button>
+  <button class="tab" onclick="sw('goals')">Goals</button>
+</div>
+
+<!-- OVERVIEW -->
+<div class="panel active" id="panel-overview">
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:1.25rem" id="ov-stats"></div>
+  <div class="section-label">April at a glance</div>
+  <div id="ov-weeks"></div>
+</div>
+
+<!-- PIPELINE -->
+<div class="panel" id="panel-pipeline">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <select id="pipe-type-filter" onchange="renderPipeline()" style="width:auto">
+        <option value="">All types</option>
+        <option value="fb">FB reel</option>
+        <option value="tkl">TKL</option>
+        <option value="reel">IG/TikTok reel</option>
+        <option value="car">IG carousel</option>
+        <option value="yt">YouTube ad</option>
+        <option value="stories">Stories</option>
+      </select>
+      <select id="pipe-assign-filter" onchange="renderPipeline()" style="width:auto">
+        <option value="">All team</option>
+        <option value="ME">Me</option>
+        <option value="PH">Photographer</option>
+        <option value="ST">Stylist</option>
+        <option value="MG">Manager</option>
+      </select>
+    </div>
+    <button class="btn primary" onclick="openKModal()">+ Add piece</button>
+  </div>
+  <div class="kanban" id="kanban-board"></div>
+  <div class="modal-wrap" id="k-modal">
+    <div class="modal">
+      <div class="modal-title">New content piece</div>
+      <div class="form-group"><label class="form-label">Title / description</label><input id="km-title" placeholder="e.g. FB reel — Curvy collection"></div>
+      <div class="row">
+        <div class="col form-group"><label class="form-label">Type</label>
+          <select id="km-type">
+            <option value="fb">FB reel</option><option value="tkl">TKL</option>
+            <option value="reel">IG/TikTok reel</option><option value="car">IG carousel</option>
+            <option value="yt">YouTube ad</option><option value="stories">Stories</option>
+          </select></div>
+        <div class="col form-group"><label class="form-label">Date</label><input id="km-date" placeholder="Apr 3"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Product / theme highlight</label><input id="km-theme" placeholder="e.g. Curvy — swimwear"></div>
+      <div class="form-group"><label class="form-label">Assign to (select all that apply)</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+          <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="km-me" style="width:auto"> Me</label>
+          <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="km-ph" style="width:auto"> Photographer</label>
+          <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="km-st" style="width:auto"> Stylist</label>
+          <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="km-mg" style="width:auto"> Manager</label>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Notes</label><textarea id="km-notes" placeholder="Shoot notes, references..."></textarea></div>
+      <div class="row" style="justify-content:flex-end;gap:8px;margin-top:.75rem">
+        <button class="btn" onclick="closeKModal()">Cancel</button>
+        <button class="btn primary" onclick="saveKCard()">Add to pipeline</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- IDEAS -->
+<div class="panel" id="panel-ideas">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <select id="idea-type-f" onchange="renderIdeas()" style="width:auto">
+        <option value="">All types</option>
+        <option value="fb">FB reel</option><option value="tkl">TKL</option>
+        <option value="reel">IG/TikTok reel</option><option value="car">IG carousel</option>
+        <option value="yt">YouTube ad</option>
+      </select>
+      <select id="idea-pri-f" onchange="renderIdeas()" style="width:auto">
+        <option value="">All priorities</option>
+        <option value="high">High</option><option value="med">Medium</option><option value="low">Low</option>
+      </select>
+    </div>
+    <button class="btn primary" onclick="openIModal()">+ Add idea</button>
+  </div>
+  <div class="idea-grid" id="idea-grid"></div>
+  <div class="modal-wrap" id="i-modal">
+    <div class="modal">
+      <div class="modal-title">Capture idea</div>
+      <div class="form-group"><label class="form-label">Idea title</label><input id="im-title" placeholder="e.g. Slow-mo product reveal with model"></div>
+      <div class="row">
+        <div class="col form-group"><label class="form-label">Content type</label>
+          <select id="im-type">
+            <option value="reel">IG/TikTok reel</option><option value="fb">FB reel</option>
+            <option value="car">IG carousel</option><option value="yt">YouTube ad</option><option value="tkl">TKL</option>
+          </select></div>
+        <div class="col form-group"><label class="form-label">Priority</label>
+          <select id="im-pri"><option value="high">High</option><option value="med">Medium</option><option value="low">Low</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Product / collection</label><input id="im-prod" placeholder="e.g. Curvy, Luxuoso, Swimwear"></div>
+      <div class="form-group"><label class="form-label">Reference / inspiration link or description</label><textarea id="im-ref" placeholder="Paste a link, describe an audio, or note a visual reference..."></textarea></div>
+      <div class="form-group"><label class="form-label">Format / execution notes</label><textarea id="im-notes" placeholder="How to film it, what you need, estimated length..."></textarea></div>
+      <div class="row" style="justify-content:flex-end;gap:8px;margin-top:.75rem">
+        <button class="btn" onclick="closeIModal()">Cancel</button>
+        <button class="btn primary" onclick="saveIdea()">Save idea</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SHOOT PLANNER -->
+<div class="panel" id="panel-shoots">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
+    <div class="section-label" style="margin-bottom:0">Shoot sessions</div>
+    <button class="btn primary" onclick="openSModal()">+ Plan shoot</button>
+  </div>
+  <div id="shoots-list"></div>
+  <div class="modal-wrap" id="s-modal">
+    <div class="modal">
+      <div class="modal-title">Plan a shoot session</div>
+      <div class="row">
+        <div class="col form-group"><label class="form-label">Date</label><input id="sm-date" placeholder="Apr 8"></div>
+        <div class="col form-group"><label class="form-label">Store</label>
+          <select id="sm-store"><option value="main">DShop main</option><option value="tkl">Tanki Leendert</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Team going</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+          <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="sm-me" style="width:auto"> Me</label>
+          <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="sm-ph" style="width:auto"> Photographer</label>
+          <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="sm-st" style="width:auto"> Stylist</label>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Content pieces to capture (one per line)</label><textarea id="sm-pieces" placeholder="FB reel — Curvy&#10;IG reel — Luxuoso&#10;YT ad — swimwear"></textarea></div>
+      <div class="form-group"><label class="form-label">Products / looks to pull</label><textarea id="sm-products" placeholder="3 curvy outfits, 2 swimwear looks, Luxuoso bag collection..."></textarea></div>
+      <div class="form-group"><label class="form-label">Special notes</label><input id="sm-notes" placeholder="TKL trip — bring tripod, need shoe stands..."></div>
+      <div class="row" style="justify-content:flex-end;gap:8px;margin-top:.75rem">
+        <button class="btn" onclick="closeSModal()">Cancel</button>
+        <button class="btn primary" onclick="saveShoot()">Save session</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TRACKER -->
+<div class="panel" id="panel-tracker">
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;align-items:center">
+    <select id="tr-type" onchange="renderTracker()" style="width:auto">
+      <option value="">All types</option>
+      <option value="fb">FB reel</option><option value="tkl">TKL</option>
+      <option value="reel">IG/TikTok reel</option><option value="car">IG carousel</option>
+      <option value="yt">YouTube ad</option><option value="stories">Stories</option>
+    </select>
+    <select id="tr-stage" onchange="renderTracker()" style="width:auto">
+      <option value="">All stages</option>
+      <option value="0">Idea</option><option value="1">Pre-production</option><option value="2">Shoot ready</option>
+      <option value="3">Editing</option><option value="4">Awaiting approval</option>
+      <option value="5">Scheduled</option><option value="6">Posted</option>
+    </select>
+    <select id="tr-week" onchange="renderTracker()" style="width:auto">
+      <option value="">All weeks</option>
+      <option value="1">Week 1</option><option value="2">Week 2</option>
+      <option value="3">Week 3</option><option value="4">Week 4</option><option value="5">Week 5</option>
+    </select>
+  </div>
+  <div style="overflow-x:auto"><table id="tr-table" style="width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed">
+    <colgroup><col style="width:60px"><col style="width:160px"><col style="width:90px"><col style="width:110px"><col style="width:130px"><col style="width:90px"><col style="width:24px"></colgroup>
+    <thead><tr id="tr-head"></tr></thead>
+    <tbody id="tr-body"></tbody>
+  </table></div>
+</div>
+
+<!-- GOALS -->
+<div class="panel" id="panel-goals">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
+    <div class="section-label" style="margin-bottom:0">April monthly targets</div>
+    <button class="btn" onclick="resetGoals()">Reset progress</button>
+  </div>
+  <div id="goals-list"></div>
+  <div style="margin-top:1.5rem;border-top:.5px solid var(--color-border-tertiary);padding-top:1rem">
+    <div class="section-label">Notes & focus areas this month</div>
+    <textarea id="goals-notes" placeholder="King's Day campaign priority, TKL shoe push April 20–26, Swimwear season ramp-up..." style="margin-top:6px;min-height:80px"></textarea>
+  </div>
+</div>
+</div>
+
+<script>
+const STAGES=['Idea','Pre-production','Shoot ready','Editing','Awaiting approval','Scheduled','Posted'];
+const STAGE_SHORT=['Idea','Pre-prod','Shoot ready','Editing','Approval','Scheduled','Posted'];
+const TYPE_L={fb:'FB reel',tkl:'TKL',reel:'IG/TikTok reel',car:'IG carousel',yt:'YouTube ad',stories:'Stories'};
+const WEEKS_DATA=[
+  {label:'Week 1',range:'Apr 1–5',days:[
+    {date:1,name:'Wed',theme:'Campamento / clubbing',content:[{t:'fb',txt:'FB reel — Curvy'},{t:'reel',txt:'IG reel — DShop'},{t:'yt',txt:'YT ad — DShop TKL & Trends'},{t:'stories',txt:'Stories — 3×DShop + 2×Curvy'}]},
+    {date:2,name:'Thu',theme:'Nightlife',content:[{t:'tkl',txt:'TKL — AI carousel/reel'},{t:'stories',txt:'Stories — 4×DShop + 3×Curvy'}]},
+    {date:3,name:'Fri',theme:'Good Friday',content:[{t:'car',txt:'IG carousel — Swimwear'},{t:'stories',txt:'Stories — 4×DShop + 3×Curvy'}]},
+    {date:4,name:'Sat',theme:'Weekend',content:[{t:'stories',txt:'Stories — Luxuoso shoes'}]}
+  ]},
+  {label:'Week 2',range:'Apr 6–12',days:[
+    {date:6,name:'Mon',theme:'Business / Easter Monday',content:[{t:'reel',txt:'IG/TikTok reel — DShop Clothes'},{t:'yt',txt:'YT ad — TKL & Swimwear'},{t:'stories',txt:'Stories — 3×DShop + 3×Swimwear'}]},
+    {date:7,name:'Tue',theme:'Campamento',content:[{t:'tkl',txt:'TKL — AI carousel/reel'},{t:'stories',txt:'Stories — 3×Curvy + 3×Accessories'}]},
+    {date:8,name:'Wed',theme:'Campamento',content:[{t:'fb',txt:'FB reel — Model videos'},{t:'stories',txt:'Stories — 4×Luxuoso'}]},
+    {date:9,name:'Thu',theme:'Clubbing',content:[{t:'fb',txt:'FB reel — Model videos'},{t:'yt',txt:'YT ad — Curvy & Party'},{t:'stories',txt:'Stories — 3×DShop + 2×Curvy'}]},
+    {date:10,name:'Fri',theme:'Resortwear',content:[{t:'car',txt:'IG carousel — Curvy'},{t:'stories',txt:'Stories — 4×DShop + 3×Curvy'}]},
+    {date:11,name:'Sat',theme:'Weekend',content:[{t:'stories',txt:'Stories — model videos'}]}
+  ]},
+  {label:'Week 3',range:'Apr 13–19',days:[
+    {date:13,name:'Mon',theme:"King's Day",content:[{t:'tkl',txt:'TKL — AI carousel/reel'},{t:'stories',txt:'Stories — 4×DShop + 2×Bags'}]},
+    {date:14,name:'Tue',theme:'Casual',content:[{t:'fb',txt:'FB reel — Model videos'},{t:'stories',txt:'Stories — 4×Luxuoso'}]},
+    {date:15,name:'Wed',theme:'Trendy',content:[{t:'reel',txt:'IG/TikTok reel — Model video'},{t:'yt',txt:'YT ad — TKL & Lino'},{t:'stories',txt:'Stories — 2×DShop + 4×Curvy'}]},
+    {date:16,name:'Thu',theme:'Clubbing',content:[{t:'fb',txt:'FB reel — Swimwear carousel'},{t:'stories',txt:'Stories — 2×Curvy + 3×Luxuoso'}]},
+    {date:17,name:'Fri',theme:"King's Day",content:[{t:'stories',txt:'Stories — 3×Luxuoso + 3×Swimwear'}]},
+    {date:18,name:'Sat',theme:'Weekend',content:[{t:'fb',txt:'FB reel — Model videos'},{t:'stories',txt:'Stories — 3×DShop + 3×Curvy'}]}
+  ]},
+  {label:'Week 4',range:'Apr 20–26',days:[
+    {date:20,name:'Mon',theme:'Business',content:[{t:'yt',txt:'YT ad — TKL & Office'},{t:'stories',txt:'Stories — 3×Curvy + 3×Luxuoso'}]},
+    {date:21,name:'Tue',theme:"King's Day / accessories",content:[{t:'fb',txt:'FB reel — Accessories'},{t:'stories',txt:'Stories — 2×DShop + 3×Swimwear'}]},
+    {date:22,name:'Wed',theme:'Trendy',content:[{t:'car',txt:'IG carousel — Luxuoso Shoes'},{t:'stories',txt:'Stories — 3×DShop + 3×Curvy'}]},
+    {date:23,name:'Thu',theme:'Clubbing',content:[{t:'tkl',txt:'TKL — AI carousel/reel'},{t:'yt',txt:'YT ad — Party & Bags'},{t:'stories',txt:'Stories — 2×Curvy + 2×Bags'}]},
+    {date:24,name:'Fri',theme:"King's Day",content:[{t:'fb',txt:'FB reel — Model videos'},{t:'stories',txt:'Stories — 2×DShop + 3×Curvy'}]},
+    {date:25,name:'Sat',theme:"King's Day",content:[{t:'reel',txt:'IG/TikTok reel — DShop Clothes'},{t:'stories',txt:'Stories — 3×DShop + 3×Curvy'}]}
+  ]},
+  {label:'Week 5',range:'Apr 27–30',days:[
+    {date:27,name:'Mon',theme:"King's Day",content:[{t:'reel',txt:'IG/TikTok reel — Luxuoso Shoes'},{t:'stories',txt:'Stories — 2×Curvy + 4×Luxuoso'}]},
+    {date:28,name:'Tue',theme:'Casual / new covers',content:[{t:'fb',txt:'FB reel — Bags'},{t:'yt',txt:'YT ad — TKL & Trends'},{t:'stories',txt:'Stories — 3×DShop + 2×Bags'}]},
+    {date:29,name:'Wed',theme:'Trendy',content:[{t:'stories',txt:'Stories — 4×DShop'}]},
+    {date:30,name:'Thu',theme:'Clubbing',content:[{t:'fb',txt:'FB reel — Curvy Collection'},{t:'stories',txt:'Stories — model video'}]}
+  ]}
+];
+
+let cards=[];
+let ideas=[];
+let shoots=[];
+let goals=[
+  {label:'FB reels',type:'fb',target:10,done:0,color:'#9d174d',bg:'#fdf2f8'},
+  {label:'IG/TikTok reels',type:'reel',target:5,done:0,color:'#14532d',bg:'#f0fdf4'},
+  {label:'TKL content',type:'tkl',target:4,done:0,color:'#1e40af',bg:'#eff6ff'},
+  {label:'IG carousels',type:'car',target:2,done:0,color:'#4c1d95',bg:'#f5f3ff'},
+  {label:'YouTube ads',type:'yt',target:14,done:0,color:'#78350f',bg:'#fffbeb'},
+  {label:'Stories sessions',type:'stories',target:35,done:0,color:'#374151',bg:'#f9fafb'},
+];
+
+function initCards(){
+  WEEKS_DATA.forEach((wk,wi)=>{
+    wk.days.forEach(d=>{
+      d.content.forEach(c=>{
+        cards.push({id:uid(),week:wi+1,date:'Apr '+d.date,title:c.txt,type:c.t,theme:d.theme,stage:0,assigned:[],notes:'',collab:c.t==='reel'});
+      });
+    });
+  });
+}
+initCards();
+
+function uid(){return Date.now()+Math.random();}
+
+function sw(t){
+  document.querySelectorAll('.tab').forEach((el,i)=>{el.classList.remove('active');if(['overview','pipeline','ideas','shoots','tracker','goals'][i]===t)el.classList.add('active')});
+  document.querySelectorAll('.panel').forEach(el=>el.classList.remove('active'));
+  document.getElementById('panel-'+t).classList.add('active');
+  const renders={overview:renderOverview,pipeline:renderPipeline,ideas:renderIdeas,shoots:renderShoots,tracker:renderTracker,goals:renderGoals};
+  if(renders[t])renders[t]();
+}
+
+function renderOverview(){
+  const counts={fb:0,tkl:0,reel:0,car:0,yt:0,stories:0};
+  WEEKS_DATA.forEach(w=>w.days.forEach(d=>d.content.forEach(c=>{if(counts[c.t]!==undefined)counts[c.t]++})));
+  const sc=document.getElementById('ov-stats');
+  sc.innerHTML=Object.entries(counts).map(([k,v])=>`<div class="scard"><div class="num">${v}</div><div class="lbl">${TYPE_L[k]}</div></div>`).join('');
+  const wc=document.getElementById('ov-weeks');
+  wc.innerHTML=WEEKS_DATA.map(wk=>`
+    <div style="margin-bottom:1rem">
+      <div class="section-label">${wk.label} · ${wk.range}</div>
+      <div style="display:grid;grid-template-columns:repeat(${wk.days.length},1fr);gap:6px">
+        ${wk.days.map(d=>`
+          <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px">
+            <div style="font-size:10px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase">${d.name}</div>
+            <div style="font-size:15px;font-weight:500;margin:2px 0">${d.date}</div>
+            <div style="font-size:10px;color:var(--color-text-tertiary);margin-bottom:6px;line-height:1.3">${d.theme}</div>
+            <div style="display:flex;flex-direction:column;gap:3px">
+              ${d.content.map(c=>`<span class="pill ${c.t}" style="font-size:9px">${c.txt}</span>`).join('')}
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function renderPipeline(){
+  const ft=document.getElementById('pipe-type-filter').value;
+  const fa=document.getElementById('pipe-assign-filter').value;
+  const board=document.getElementById('kanban-board');
+  const filtered=cards.filter(c=>(!ft||c.type===ft)&&(!fa||c.assigned.includes(fa)));
+  board.innerHTML=STAGES.map((s,si)=>{
+    const col=filtered.filter(c=>c.stage===si);
+    return`<div class="kol">
+      <div class="kol-head"><span>${s}</span><span class="kol-count">${col.length}</span></div>
+      ${col.map(c=>`<div class="kcard" onclick="cycleStage('${c.id}')">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:4px">
+          <div class="kcard-title">${c.title}</div>
+          <span class="pill ${c.type}" style="font-size:9px;flex-shrink:0">${TYPE_L[c.type]}</span>
+        </div>
+        <div class="kcard-meta">${c.date}${c.collab?' · collab post':''}</div>
+        ${c.assigned.length?`<div class="kcard-assignee">${c.assigned.map(a=>`<div class="avatar av-${a.toLowerCase()}">${a}</div>`).join('')}</div>`:''}
+        ${c.notes?`<div style="font-size:10px;color:var(--color-text-tertiary);margin-top:4px;line-height:1.4">${c.notes.slice(0,60)}${c.notes.length>60?'…':''}</div>`:''}
+        <div style="margin-top:6px">
+          ${si>0?`<button class="move-btn" onclick="event.stopPropagation();moveCard('${c.id}',-1)">← back</button>`:''}
+          ${si<6?`<button class="move-btn" onclick="event.stopPropagation();moveCard('${c.id}',1)">next →</button>`:''}
+          <button class="move-btn" onclick="event.stopPropagation();deleteCard('${c.id}')" style="float:right;color:var(--color-text-danger,#dc2626)">×</button>
+        </div>
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+function cycleStage(id){const c=cards.find(x=>x.id==id);if(c&&c.stage<6){c.stage++;renderPipeline();syncGoals();}}
+function moveCard(id,dir){const c=cards.find(x=>x.id==id);if(c){c.stage=Math.max(0,Math.min(6,c.stage+dir));renderPipeline();syncGoals();}}
+function deleteCard(id){cards=cards.filter(x=>x.id!=id);renderPipeline();syncGoals();}
+
+function openKModal(){document.getElementById('k-modal').classList.add('open');}
+function closeKModal(){document.getElementById('k-modal').classList.remove('open');}
+function saveKCard(){
+  const title=document.getElementById('km-title').value.trim();
+  if(!title)return;
+  const assigned=[];
+  if(document.getElementById('km-me').checked)assigned.push('ME');
+  if(document.getElementById('km-ph').checked)assigned.push('PH');
+  if(document.getElementById('km-st').checked)assigned.push('ST');
+  if(document.getElementById('km-mg').checked)assigned.push('MG');
+  cards.push({id:uid(),week:0,date:document.getElementById('km-date').value||'—',title,type:document.getElementById('km-type').value,theme:document.getElementById('km-theme').value,stage:0,assigned,notes:document.getElementById('km-notes').value,collab:false});
+  closeKModal();
+  ['km-title','km-date','km-theme','km-notes'].forEach(i=>document.getElementById(i).value='');
+  ['km-me','km-ph','km-st','km-mg'].forEach(i=>document.getElementById(i).checked=false);
+  renderPipeline();
+}
+
+function renderIdeas(){
+  const ft=document.getElementById('idea-type-f').value;
+  const fp=document.getElementById('idea-pri-f').value;
+  const filtered=ideas.filter(i=>(!ft||i.type===ft)&&(!fp||i.priority===fp));
+  const g=document.getElementById('idea-grid');
+  if(!filtered.length){g.innerHTML=`<div style="color:var(--color-text-tertiary);font-size:13px;padding:1rem 0">No ideas yet — hit "+ Add idea" to capture your first one.</div>`;return;}
+  g.innerHTML=filtered.map(i=>`
+    <div class="idea-card">
+      <div style="display:flex;align-items:center;margin-bottom:4px">
+        <span class="priority-dot p-${i.priority}"></span>
+        <div class="idea-title" style="flex:1">${i.title}</div>
+        <button onclick="deleteIdea('${i.id}')" style="background:none;border:none;color:var(--color-text-tertiary);cursor:pointer;font-size:13px;padding:0 0 0 6px">×</button>
+      </div>
+      ${i.product?`<div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:4px">${i.product}</div>`:''}
+      ${i.ref?`<div class="idea-ref">${i.ref.slice(0,80)}${i.ref.length>80?'…':''}</div>`:''}
+      ${i.notes?`<div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:6px;line-height:1.4">${i.notes.slice(0,60)}${i.notes.length>60?'…':''}</div>`:''}
+      <div class="idea-tags">
+        <span class="pill ${i.type}">${TYPE_L[i.type]}</span>
+        <span style="font-size:10px;color:var(--color-text-tertiary);padding:2px 0">${i.priority} priority</span>
+      </div>
+      <button class="btn" style="margin-top:8px;font-size:11px;width:100%" onclick="promoteIdea('${i.id}')">Add to pipeline ↗</button>
+    </div>`).join('');
+}
+function deleteIdea(id){ideas=ideas.filter(x=>x.id!=id);renderIdeas();}
+function promoteIdea(id){
+  const idea=ideas.find(x=>x.id==id);
+  if(!idea)return;
+  cards.push({id:uid(),week:0,date:'—',title:idea.title,type:idea.type,theme:idea.product,stage:0,assigned:[],notes:idea.ref+'\n'+idea.notes,collab:false});
+  ideas=ideas.filter(x=>x.id!=id);
+  renderIdeas();
+  alert('Added to pipeline!');
+}
+function openIModal(){document.getElementById('i-modal').classList.add('open');}
+function closeIModal(){document.getElementById('i-modal').classList.remove('open');}
+function saveIdea(){
+  const title=document.getElementById('im-title').value.trim();
+  if(!title)return;
+  ideas.push({id:uid(),title,type:document.getElementById('im-type').value,priority:document.getElementById('im-pri').value,product:document.getElementById('im-prod').value,ref:document.getElementById('im-ref').value,notes:document.getElementById('im-notes').value});
+  closeIModal();
+  ['im-title','im-prod','im-ref','im-notes'].forEach(i=>document.getElementById(i).value='');
+  renderIdeas();
+}
+
+function renderShoots(){
+  const list=document.getElementById('shoots-list');
+  if(!shoots.length){list.innerHTML=`<div style="color:var(--color-text-tertiary);font-size:13px;padding:1rem 0">No shoots planned yet. Add your first session above.</div>`;return;}
+  list.innerHTML=shoots.map(s=>`
+    <div class="shoot-card">
+      <div class="shoot-header">
+        <div>
+          <div class="shoot-date">${s.date}</div>
+          <div class="team-badges">
+            ${s.team.map(m=>`<div class="avatar av-${m.toLowerCase()}" style="width:22px;height:22px;font-size:10px">${m}</div>`).join('')}
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <span class="shoot-store ${s.store}">${s.store==='main'?'DShop main':'Tanki Leendert'}</span>
+          <button onclick="deleteShoot('${s.id}')" class="btn" style="font-size:11px">Remove</button>
+        </div>
+      </div>
+      ${s.pieces.length?`
+        <div class="section-label" style="margin-bottom:4px">Content to capture</div>
+        ${s.pieces.map((p,pi)=>`
+          <div class="checklist-item">
+            <div class="check-box ${s.checked&&s.checked[pi]?'checked':''}" onclick="toggleCheck('${s.id}',${pi})">${s.checked&&s.checked[pi]?'✓':''}</div>
+            <span>${p}</span>
+          </div>`).join('')}`:''}
+      ${s.products?`<div style="margin-top:8px;font-size:12px;color:var(--color-text-secondary)"><strong style="font-weight:500">Products to pull:</strong> ${s.products}</div>`:''}
+      ${s.notes?`<div style="margin-top:4px;font-size:12px;color:var(--color-text-tertiary)">${s.notes}</div>`:''}
+    </div>`).join('');
+}
+function toggleCheck(id,pi){const s=shoots.find(x=>x.id==id);if(s){if(!s.checked)s.checked=[];s.checked[pi]=!s.checked[pi];renderShoots();}}
+function deleteShoot(id){shoots=shoots.filter(x=>x.id!=id);renderShoots();}
+function openSModal(){document.getElementById('s-modal').classList.add('open');}
+function closeSModal(){document.getElementById('s-modal').classList.remove('open');}
+function saveShoot(){
+  const date=document.getElementById('sm-date').value.trim();
+  if(!date)return;
+  const team=[];
+  if(document.getElementById('sm-me').checked)team.push('ME');
+  if(document.getElementById('sm-ph').checked)team.push('PH');
+  if(document.getElementById('sm-st').checked)team.push('ST');
+  const rawPieces=document.getElementById('sm-pieces').value;
+  const pieces=rawPieces.split('\n').map(x=>x.trim()).filter(Boolean);
+  shoots.push({id:uid(),date,store:document.getElementById('sm-store').value,team,pieces,checked:pieces.map(()=>false),products:document.getElementById('sm-products').value,notes:document.getElementById('sm-notes').value});
+  closeSModal();
+  ['sm-date','sm-pieces','sm-products','sm-notes'].forEach(i=>document.getElementById(i).value='');
+  ['sm-me','sm-ph','sm-st'].forEach(i=>document.getElementById(i).checked=false);
+  renderShoots();
+}
+
+const TR_HEADS=['Date','Title','Type','Stage','Assigned','Notes',''];
+function renderTracker(){
+  const ft=document.getElementById('tr-type').value;
+  const fs=document.getElementById('tr-stage').value;
+  const fw=document.getElementById('tr-week').value;
+  const filtered=cards.filter(c=>(!ft||c.type===ft)&&(fs===''||c.stage===parseInt(fs))&&(!fw||String(c.week)===fw));
+  document.getElementById('tr-head').innerHTML=TR_HEADS.map(h=>`<th style="text-align:left;padding:7px 8px;font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--color-text-secondary);border-bottom:.5px solid var(--color-border-tertiary)">${h}</th>`).join('');
+  const body=document.getElementById('tr-body');
+  if(!filtered.length){body.innerHTML=`<tr><td colspan="7" style="padding:1.5rem;text-align:center;color:var(--color-text-tertiary);font-size:13px">No content matches this filter.</td></tr>`;return;}
+  body.innerHTML=filtered.map(c=>`<tr style="border-bottom:.5px solid var(--color-border-tertiary)">
+    <td style="padding:7px 8px;color:var(--color-text-secondary);white-space:nowrap">${c.date}</td>
+    <td style="padding:7px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.title}</td>
+    <td style="padding:7px 8px"><span class="pill ${c.type}">${TYPE_L[c.type]}</span></td>
+    <td style="padding:7px 8px"><select onchange="setStage('${c.id}',this.value)" style="font-size:11px;padding:2px 4px;width:100%">${STAGE_SHORT.map((s,i)=>`<option value="${i}"${c.stage===i?' selected':''}>${s}</option>`).join('')}</select></td>
+    <td style="padding:7px 8px"><div style="display:flex;gap:3px">${c.assigned.map(a=>`<div class="avatar av-${a.toLowerCase()}" style="width:18px;height:18px;font-size:9px">${a}</div>`).join('')}</div></td>
+    <td style="padding:7px 8px"><input value="${c.notes}" placeholder="Notes..." onchange="setNote('${c.id}',this.value)" style="font-size:11px;border:none;background:transparent;width:100%;padding:0;outline:none;color:var(--color-text-secondary)"></td>
+    <td style="padding:7px 4px"><button onclick="deleteCard('${c.id}')" style="background:none;border:none;color:var(--color-text-tertiary);cursor:pointer;font-size:13px">×</button></td>
+  </tr>`).join('');
+}
+function setStage(id,val){const c=cards.find(x=>x.id==id);if(c){c.stage=parseInt(val);syncGoals();}}
+function setNote(id,val){const c=cards.find(x=>x.id==id);if(c)c.notes=val;}
+
+function syncGoals(){
+  goals.forEach(g=>{g.done=cards.filter(c=>c.type===g.type&&c.stage===6).length;});
+  if(document.getElementById('panel-goals').classList.contains('active'))renderGoals();
+}
+
+function renderGoals(){
+  const list=document.getElementById('goals-list');
+  list.innerHTML=goals.map((g,gi)=>{
+    const pct=Math.min(100,Math.round(g.done/g.target*100));
+    return`<div class="goal-row">
+      <div class="goal-name">${g.label}</div>
+      <div class="goal-bar-wrap"><div class="goal-bar" style="width:${pct}%;background:${g.color}"></div></div>
+      <div class="goal-nums">${g.done} / <input type="number" value="${g.target}" min="1" max="99" onchange="setTarget(${gi},this.value)" style="width:38px;font-size:12px;padding:2px 4px;display:inline"> target</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);min-width:36px;text-align:right">${pct}%</div>
+    </div>`}).join('');
+}
+function setTarget(gi,val){goals[gi].target=Math.max(1,parseInt(val)||1);renderGoals();}
+function resetGoals(){goals.forEach(g=>g.done=0);renderGoals();}
+
+renderOverview();
+</script>
